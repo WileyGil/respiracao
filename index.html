@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breath Audio Guide Pro</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --accent: #111827;
+      --soft: #eef2f7;
+      --hold-bg: rgba(17, 24, 39, 0.05);
+      --hold-border: rgba(17, 24, 39, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Inter, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(148, 163, 184, 0.10), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(226, 232, 240, 0.55), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .top {
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .status {
+      margin: 18px 0 20px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid var(--border);
+    }
+
+    .status-phase {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .status-detail {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="number"],
+    input[type="range"] {
+      width: 100%;
+    }
+
+    select,
+    input[type="number"] {
+      height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      accent-color: #475569;
+    }
+
+    .hold-panel {
+      margin-top: 6px;
+      margin-bottom: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--hold-bg);
+      border: 1px solid var(--hold-border);
+    }
+
+    .hold-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hold-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    button {
+      height: 44px;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.97;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-soft {
+      background: var(--soft);
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eef2f7;
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .grid,
+      .row-3,
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        padding: 18px;
+      }
+
+      .title {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top">
+      <div class="title">Breath Audio Guide Pro</div>
+      <div class="subtitle">
+        Guia respiratório por áudio com família única de tons guiados e fase de segurar destacada com bipes semelhantes.
+      </div>
+    </div>
+
+    <section class="status">
+      <div class="status-phase" id="phaseText">Pronto</div>
+      <div class="status-detail" id="detailText">Escolha objetivo, tom guiado e o tipo de bipe da fase segurar.</div>
+    </section>
+
+    <div class="grid">
+      <div class="field">
+        <label for="goalSelect">Objetivo</label>
+        <select id="goalSelect">
+          <option value="focus">Foco</option>
+          <option value="calm">Calma</option>
+          <option value="energy">Energia suave</option>
+          <option value="meeting">Pré-reunião</option>
+          <option value="recovery">Recuperação rápida</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="audioStyleSelect">Estilo principal</label>
+        <select id="audioStyleSelect">
+          <option value="guidedSoft">Tom guiado suave</option>
+          <option value="guidedLinear">Tom guiado linear</option>
+          <option value="guidedDeep">Tom guiado profundo</option>
+          <option value="guidedCrystal">Tom guiado cristal</option>
+          <option value="guidedFocus">Tom guiado foco</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-3">
+      <div class="field">
+        <label for="inhaleInput">Inspirar</label>
+        <input id="inhaleInput" type="number" min="2" max="15" value="4" />
+      </div>
+
+      <div class="field">
+        <label for="holdInput">Segurar</label>
+        <input id="holdInput" type="number" min="0" max="15" value="2" />
+      </div>
+
+      <div class="field">
+        <label for="exhaleInput">Expirar</label>
+        <input id="exhaleInput" type="number" min="2" max="20" value="6" />
+      </div>
+    </div>
+
+    <section class="hold-panel">
+      <div class="hold-title">Destaque da fase Segurar</div>
+      <div class="hold-subtitle">
+        A fase segurar agora usa somente uma família de bipes parecidos, com variações abertas e fechadas para facilitar o reconhecimento.
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="holdSoundSelect">Som de segurar</label>
+          <select id="holdSoundSelect">
+            <option value="beepOpen1">Bipe aberto 1</option>
+            <option value="beepOpen2">Bipe aberto 2</option>
+            <option value="beepOpen3">Bipe aberto 3</option>
+            <option value="beepClosed1">Bipe fechado 1</option>
+            <option value="beepClosed2">Bipe fechado 2</option>
+            <option value="beepClosed3">Bipe fechado 3</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="holdEmphasisInput">Ênfase do segurar</label>
+          <input id="holdEmphasisInput" type="range" min="50" max="180" value="115" />
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="field">
+        <label for="volumeInput">Volume</label>
+        <input id="volumeInput" type="range" min="0" max="100" value="42" />
+      </div>
+
+      <div class="field">
+        <label for="masterTempoInput">Intensidade do guia</label>
+        <input id="masterTempoInput" type="range" min="80" max="120" value="100" />
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-primary" id="startBtn">Iniciar</button>
+      <button class="btn-soft" id="pauseBtn">Pausar</button>
+      <button class="btn-soft" id="resetBtn">Resetar</button>
+    </div>
+
+    <div class="chips">
+      <div class="chip">Tom sobe = inspirar</div>
+      <div class="chip">Bipe dedicado = segurar</div>
+      <div class="chip">Tom desce = expirar</div>
+    </div>
+  </main>
+
+  <script>
+    const goalSelect = document.getElementById("goalSelect");
+    const audioStyleSelect = document.getElementById("audioStyleSelect");
+    const holdSoundSelect = document.getElementById("holdSoundSelect");
+    const inhaleInput = document.getElementById("inhaleInput");
+    const holdInput = document.getElementById("holdInput");
+    const exhaleInput = document.getElementById("exhaleInput");
+    const volumeInput = document.getElementById("volumeInput");
+    const masterTempoInput = document.getElementById("masterTempoInput");
+    const holdEmphasisInput = document.getElementById("holdEmphasisInput");
+
+    const phaseText = document.getElementById("phaseText");
+    const detailText = document.getElementById("detailText");
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const presets = {
+      focus:    { inhale: 4, hold: 1, exhale: 4, label: "Ritmo equilibrado para atenção." },
+      calm:     { inhale: 4, hold: 2, exhale: 6, label: "Expiração mais longa para desacelerar." },
+      energy:   { inhale: 4, hold: 1, exhale: 3, label: "Ativação leve e rápida." },
+      meeting:  { inhale: 5, hold: 2, exhale: 7, label: "Estabilização antes de reunião." },
+      recovery: { inhale: 3, hold: 1, exhale: 5, label: "Recuperação respiratória rápida." },
+      custom:   null
+    };
+
+    let audioContext = null;
+    let running = false;
+    let paused = false;
+    let stepTimeout = null;
+    let currentNodes = [];
+    let cycleCount = 0;
+
+    function saveSettings() {
+      localStorage.setItem("breath-audio-guide-pro", JSON.stringify({
+        goal: goalSelect.value,
+        style: audioStyleSelect.value,
+        holdSound: holdSoundSelect.value,
+        inhale: inhaleInput.value,
+        hold: holdInput.value,
+        exhale: exhaleInput.value,
+        volume: volumeInput.value,
+        tempo: masterTempoInput.value,
+        holdEmphasis: holdEmphasisInput.value
+      }));
+    }
+
+    function loadSettings() {
+      const raw = localStorage.getItem("breath-audio-guide-pro");
+      if (!raw) {
+        applyGoalPreset(goalSelect.value, false);
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+        goalSelect.value = data.goal || "focus";
+        audioStyleSelect.value = data.style || "guidedSoft";
+        holdSoundSelect.value = data.holdSound || "beepOpen1";
+        inhaleInput.value = data.inhale || 4;
+        holdInput.value = data.hold || 2;
+        exhaleInput.value = data.exhale || 6;
+        volumeInput.value = data.volume || 42;
+        masterTempoInput.value = data.tempo || 100;
+        holdEmphasisInput.value = data.holdEmphasis || 115;
+        updateStatus("Pronto", presets[goalSelect.value]?.label || "Configuração carregada.");
+      } catch {
+        applyGoalPreset("focus", false);
+      }
+    }
+
+    function applyGoalPreset(goal, save = true) {
+      const preset = presets[goal];
+      if (!preset) return;
+
+      inhaleInput.value = preset.inhale;
+      holdInput.value = preset.hold;
+      exhaleInput.value = preset.exhale;
+      updateStatus("Pronto", preset.label);
+
+      if (save) saveSettings();
+    }
+
+    function updateStatus(phase, detail) {
+      phaseText.textContent = phase;
+      detailText.textContent = detail;
+    }
+
+    function getSettings() {
+      const tempoFactor = Number(masterTempoInput.value) / 100;
+
+      return {
+        goal: goalSelect.value,
+        style: audioStyleSelect.value,
+        holdSound: holdSoundSelect.value,
+        inhale: Math.max(2, Math.round(Number(inhaleInput.value) * tempoFactor)),
+        hold: Math.max(0, Math.round(Number(holdInput.value) * tempoFactor)),
+        exhale: Math.max(2, Math.round(Number(exhaleInput.value) * tempoFactor)),
+        volume: Number(volumeInput.value) / 100,
+        holdEmphasis: Number(holdEmphasisInput.value) / 100
+      };
+    }
+
+    function ensureAudio() {
+      if (!audioContext) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) {
+          alert("Seu navegador não suporta Web Audio API.");
+          return null;
+        }
+        audioContext = new AC();
+      }
+      return audioContext;
+    }
+
+    async function resumeAudio() {
+      const ctx = ensureAudio();
+      if (!ctx) return null;
+      if (ctx.state === "suspended") {
+        await ctx.resume();
+      }
+      return ctx;
+    }
+
+    function stopAllAudio() {
+      const ctx = audioContext;
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      currentNodes.forEach(item => {
+        try {
+          if (item.gain) {
+            item.gain.gain.cancelScheduledValues(now);
+            item.gain.gain.setValueAtTime(item.gain.gain.value || 0.0001, now);
+            item.gain.gain.linearRampToValueAtTime(0.0001, now + 0.08);
+          }
+        } catch {}
+
+        try {
+          item.source?.stop(now + 0.10);
+        } catch {}
+      });
+
+      currentNodes = [];
+    }
+
+    function registerNode(source, gain) {
+      currentNodes.push({ source, gain });
+    }
+
+    function createGainNode() {
+      const gain = audioContext.createGain();
+      gain.gain.value = 0.0001;
+      gain.connect(audioContext.destination);
+      return gain;
+    }
+
+    function playGuidedTone(phase, duration, volume, style) {
+      const ctx = audioContext;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = createGainNode();
+      const filter = ctx.createBiquadFilter();
+
+      osc.connect(filter);
+      filter.connect(gain);
+
+      let type = "sine";
+      let startFreq = 220;
+      let endFreq = 340;
+      let filterFreq = 1200;
+      let peak = volume * 0.07;
+
+      if (style === "guidedSoft") {
+        type = "sine";
+        startFreq = phase === "Inspire" ? 210 : 310;
+        endFreq = phase === "Inspire" ? 320 : 180;
+        filterFreq = 1100;
+        peak = volume * 0.055;
+      }
+
+      if (style === "guidedLinear") {
+        type = "triangle";
+        startFreq = phase === "Inspire" ? 220 : 320;
+        endFreq = phase === "Inspire" ? 340 : 190;
+        filterFreq = 1250;
+        peak = volume * 0.065;
+      }
+
+      if (style === "guidedDeep") {
+        type = "sine";
+        startFreq = phase === "Inspire" ? 170 : 260;
+        endFreq = phase === "Inspire" ? 270 : 140;
+        filterFreq = 900;
+        peak = volume * 0.08;
+      }
+
+      if (style === "guidedCrystal") {
+        type = "triangle";
+        startFreq = phase === "Inspire" ? 300 : 420;
+        endFreq = phase === "Inspire" ? 450 : 240;
+        filterFreq = 1700;
+        peak = volume * 0.05;
+      }
+
+      if (style === "guidedFocus") {
+        type = "square";
+        startFreq = phase === "Inspire" ? 240 : 360;
+        endFreq = phase === "Inspire" ? 370 : 200;
+        filterFreq = 1000;
+        peak = volume * 0.045;
+      }
+
+      osc.type = type;
+      filter.type = style === "guidedFocus" ? "lowpass" : "bandpass";
+      filter.frequency.setValueAtTime(filterFreq, now);
+      filter.Q.setValueAtTime(style === "guidedCrystal" ? 0.9 : 0.7, now);
+
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.linearRampToValueAtTime(endFreq, now + duration);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.004, peak * 0.75), now + 0.08);
+      gain.gain.linearRampToValueAtTime(Math.max(0.004, peak), now + Math.max(0.2, duration * 0.65));
+      gain.gain.linearRampToValueAtTime(0.0001, now + duration);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.04);
+
+      registerNode(osc, gain);
+    }
+
+    function playHoldBeep(duration, volume, holdSound, emphasis) {
+      const ctx = audioContext;
+      const now = ctx.currentTime;
+      const vol = Math.max(0.004, volume * 0.07 * emphasis);
+
+      let type = "sine";
+      let baseFreq = 820;
+      let endFreq = 980;
+      let filterType = "bandpass";
+      let filterFreq = 1200;
+      let filterQ = 0.7;
+      let sustainLevel = 0.9;
+
+      if (holdSound === "beepOpen1") {
+        type = "sine";
+        baseFreq = 820;
+        endFreq = 980;
+        filterType = "bandpass";
+        filterFreq = 1200;
+        filterQ = 0.7;
+        sustainLevel = 0.92;
+      }
+
+      if (holdSound === "beepOpen2") {
+        type = "triangle";
+        baseFreq = 760;
+        endFreq = 930;
+        filterType = "bandpass";
+        filterFreq = 1050;
+        filterQ = 0.6;
+        sustainLevel = 0.88;
+      }
+
+      if (holdSound === "beepOpen3") {
+        type = "sine";
+        baseFreq = 900;
+        endFreq = 1080;
+        filterType = "bandpass";
+        filterFreq = 1450;
+        filterQ = 0.55;
+        sustainLevel = 0.94;
+      }
+
+      if (holdSound === "beepClosed1") {
+        type = "square";
+        baseFreq = 520;
+        endFreq = 540;
+        filterType = "lowpass";
+        filterFreq = 700;
+        filterQ = 2.4;
+        sustainLevel = 0.78;
+      }
+
+      if (holdSound === "beepClosed2") {
+        type = "square";
+        baseFreq = 610;
+        endFreq = 630;
+        filterType = "lowpass";
+        filterFreq = 820;
+        filterQ = 2.8;
+        sustainLevel = 0.74;
+      }
+
+      if (holdSound === "beepClosed3") {
+        type = "triangle";
+        baseFreq = 560;
+        endFreq = 585;
+        filterType = "lowpass";
+        filterFreq = 760;
+        filterQ = 3.1;
+        sustainLevel = 0.7;
+      }
+
+      const osc = ctx.createOscillator();
+      const gain = createGainNode();
+      const filter = ctx.createBiquadFilter();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.linearRampToValueAtTime(endFreq, now + Math.min(0.24, duration));
+
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(filterFreq, now);
+      filter.Q.setValueAtTime(filterQ, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+      gain.gain.setValueAtTime(vol * sustainLevel, now + Math.max(0.08, duration - 0.08));
+      gain.gain.linearRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+
+      registerNode(osc, gain);
+    }
+
+    function playPhaseAudio(phase, duration, volume, style, holdSound, holdEmphasis) {
+      stopAllAudio();
+
+      if (phase === "Inspire") {
+        playGuidedTone("Inspire", duration, volume, style);
+      }
+
+      if (phase === "Segure") {
+        playHoldBeep(duration, volume, holdSound, holdEmphasis);
+      }
+
+      if (phase === "Expire") {
+        playGuidedTone("Expire", duration, volume, style);
+      }
+    }
+
+    function stopSession() {
+      clearTimeout(stepTimeout);
+      stopAllAudio();
+      running = false;
+      paused = false;
+      cycleCount = 0;
+      updateStatus("Pronto", "Sessão parada.");
+    }
+
+    function pauseSession() {
+      clearTimeout(stepTimeout);
+      stopAllAudio();
+      running = false;
+      paused = true;
+      updateStatus("Pausa", "Sessão pausada.");
+    }
+
+    async function startSession() {
+      await resumeAudio();
+      running = true;
+      paused = false;
+      runCycle();
+    }
+
+    function runCycle() {
+      if (!running) return;
+
+      const { inhale, hold, exhale, volume, style, holdSound, holdEmphasis } = getSettings();
+
+      updateStatus("Inspirar", `Ciclo ${cycleCount + 1}: tom crescente.`);
+      playPhaseAudio("Inspire", inhale, volume, style, holdSound, holdEmphasis);
+
+      stepTimeout = setTimeout(() => {
+        if (!running) return;
+
+        if (hold > 0) {
+          updateStatus("Segurar", "Bipe dedicado e destacado.");
+          playPhaseAudio("Segure", hold, volume, style, holdSound, holdEmphasis);
+
+          stepTimeout = setTimeout(() => {
+            if (!running) return;
+
+            updateStatus("Expirar", "Tom descendente e controlado.");
+            playPhaseAudio("Expire", exhale, volume, style, holdSound, holdEmphasis);
+
+            stepTimeout = setTimeout(() => {
+              cycleCount++;
+              runCycle();
+            }, exhale * 1000);
+          }, hold * 1000);
+        } else {
+          updateStatus("Expirar", "Tom descendente e controlado.");
+          playPhaseAudio("Expire", exhale, volume, style, holdSound, holdEmphasis);
+
+          stepTimeout = setTimeout(() => {
+            cycleCount++;
+            runCycle();
+          }, exhale * 1000);
+        }
+      }, inhale * 1000);
+    }
+
+    goalSelect.addEventListener("change", () => {
+      if (goalSelect.value !== "custom") {
+        applyGoalPreset(goalSelect.value);
+      } else {
+        updateStatus("Pronto", "Modo personalizado ativo.");
+        saveSettings();
+      }
+    });
+
+    audioStyleSelect.addEventListener("change", saveSettings);
+    holdSoundSelect.addEventListener("change", saveSettings);
+
+    inhaleInput.addEventListener("input", () => {
+      goalSelect.value = "custom";
+      saveSettings();
+    });
+
+    holdInput.addEventListener("input", () => {
+      goalSelect.value = "custom";
+      saveSettings();
+    });
+
+    exhaleInput.addEventListener("input", () => {
+      goalSelect.value = "custom";
+      saveSettings();
+    });
+
+    volumeInput.addEventListener("input", saveSettings);
+    masterTempoInput.addEventListener("input", saveSettings);
+    holdEmphasisInput.addEventListener("input", saveSettings);
+
+    startBtn.addEventListener("click", async () => {
+      if (running) return;
+      await startSession();
+      saveSettings();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (running) {
+        pauseSession();
+      } else if (paused) {
+        startSession();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      stopSession();
+      saveSettings();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      stopAllAudio();
+      clearTimeout(stepTimeout);
+    });
+
+    loadSettings();
+  </script>
+</body>
+</html>
